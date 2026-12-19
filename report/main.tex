@@ -1,0 +1,165 @@
+\documentclass{article}
+
+\usepackage[main, final]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{multirow}
+\usepackage{amssymb}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{Does a Small Language Model Know When It Is Wrong? Comparing and Recalibrating Confidence Estimates for Open-Domain QA}
+
+\author{%
+  Charlie Tran \\
+  The University of Texas at Austin \\
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\textbf{Video presentation:} \url{https://youtu.be/asGOHtdmm5A}
+\end{center}
+
+\begin{abstract}
+Small open-weight language models get many factual questions wrong, so they are only useful if their confidence shows which answers to trust. We compare eight ways of estimating confidence for Qwen3.5-2B and Qwen3.5-0.8B on 1{,}970 closed-book questions from TriviaQA and NQ-Open: asking the model (a number, a category, or whether its answer is true), reading the probability of its answer, and measuring how often ten sampled answers agree. When asked, both models say they are 95--100\% sure of almost every answer, while only 7--25\% of answers are correct. The probability of the answer, which costs nothing extra, is the best single estimate (AUROC 0.86 for the 2B model on both datasets) and is already roughly calibrated. Sampling-based estimates do about as well but cost over ten times more. Recalibration works on the dataset it is fitted to but not on the other dataset. Combining all signals helps on TriviaQA (AUROC 0.89). Answering only when confident raises TriviaQA accuracy from 22\% to about 75\%, but the model then declines about 85\% of questions.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Small open-weight language models (1--3B parameters) can run on a single GPU, but they answer factual questions wrongly far more often than large models. For such a model to be useful, its \emph{confidence} should tell a user which answers to rely on. Ideally the model is \emph{calibrated}: of the answers it gives 80\% confidence, about 80\% are correct \citep{guo2017calibration}. Its confidence should also \emph{rank} answers well, so that skipping the least confident questions raises the accuracy of the rest \citep{kamath2020selective}.
+
+There are several ways to get a confidence estimate from a language model. It can be read from the model's \emph{output probabilities} \citep{jiang2021can}. The model can be \emph{asked} for its confidence \citep{lin2022teaching,tian2023just,xiong2024can} or asked whether a proposed answer is true \citep{kadavath2022language}. Or confidence can be measured by how \emph{consistent} the model's answers are across several samples \citep{kuhn2023semantic,farquhar2024detecting}. These estimates differ in cost, and most comparisons of them used much larger models than the small ones people often deploy.
+
+\textbf{Main track: Uncertainty and Calibration.} This project asks whether a small instruction-tuned model's confidence reflects how likely its answers are to be correct. We study Qwen3.5-2B and Qwen3.5-0.8B \citep{qwen35} on two question-answering datasets, TriviaQA \citep{joshi2017triviaqa} and NQ-Open \citep{lee2019latent}. We:
+\begin{enumerate}
+\item compare eight confidence estimates on the same answers: three that ask the model, two based on token probabilities, and three based on agreement among sampled answers;
+\item test whether recalibration (Platt scaling and isotonic regression) fixes miscalibration, both on the same dataset and on the other dataset, and whether combining all estimates helps;
+\item compare answering only above a confidence threshold with answering every question, reporting accuracy and the share of questions answered;
+\item analyze where the estimates fail, by question type and by inspecting the most confident errors, and report each estimate's computational cost.
+\end{enumerate}
+
+%=====================================================================
+\section{Related Work}
+%=====================================================================
+
+\paragraph{Calibration.} \citet{guo2017calibration} showed that modern neural networks tend to be overconfident, introduced reliability diagrams and expected calibration error (ECE) as standard tools, and showed that temperature scaling on held-out data fixes much of the problem. Platt scaling \citep{platt1999probabilistic} and isotonic regression \citep{zadrozny2002transforming} are the standard post-hoc fixes we use.
+
+\paragraph{Confidence in question answering.} \citet{jiang2021can} found that language models' answer probabilities are poorly calibrated for QA. \citet{kamath2020selective} used confidence to decide when a QA model should abstain, and found that a calibrator trained on one domain can mislead on another.
+
+\paragraph{Asking the model.} \citet{lin2022teaching} trained GPT-3 to state its uncertainty in words. \citet{kadavath2022language} showed that large models can judge whether their own answers are true (``P(True)''). \citet{tian2023just} found that stated confidence can be better calibrated than token probabilities for large chat models, while \citet{xiong2024can} found stated confidence overconfident and clustered at a few values. These studies used models of 7B parameters and larger; we test models of 0.8B and 2B.
+
+\paragraph{Agreement among samples.} \citet{kuhn2023semantic} proposed \emph{semantic entropy}: sample several answers, group those with the same meaning using a natural language inference (NLI) model, and measure how spread out the groups are. Grouping by meaning matters because ``Paris'' and ``the city of Paris'' are the same answer. \citet{farquhar2024detecting} showed that semantic entropy detects made-up answers across many models. We compare it with simple string matching.
+
+%=====================================================================
+\section{Confidence Estimates}
+\label{sec:method}
+%=====================================================================
+
+\paragraph{What confidence means here.} For each question the model gives one short answer by greedy decoding. Every estimate is meant as the probability that this \emph{whole answer} is correct, as judged by our correctness criterion (\S\ref{sec:setup}). Sampling-based methods use extra samples only to score this answer, never to replace it, so all methods are judged on exactly the same answers.
+
+\paragraph{Asking the model (stated confidence).} After the model answers, a follow-up message in the same conversation asks: \emph{``How likely is it that your answer is correct? Reply with only a probability between 0.0 and 1.0''} (\textbf{Verbalized number}). A second version asks for one of \emph{very low, low, medium, high, very high}, mapped to 0.1, 0.3, 0.5, 0.7 and 0.9 (\textbf{Verbalized category}). For \textbf{P(True)} \citep{kadavath2022language}, a separate prompt shows the question and the model's answer and asks whether the answer is correct, to be answered \emph{True} or \emph{False}. The confidence is the probability the model gives to ``True'' relative to ``False'' as its next word. The first two are text the model writes; P(True) is read from its probabilities.
+
+\paragraph{Token probabilities (computed from the output).} The \textbf{sequence probability} is the product of the probabilities of the answer's tokens. The \textbf{mean token probability} is their geometric mean, which does not penalize longer answers.
+
+\paragraph{Agreement among samples.} We sample ten more answers at temperature 1. \textbf{Lexical consistency} is the fraction of samples identical to the answer after normalization. For the other two, the answer and samples are grouped by meaning: two answers are equivalent if an NLI model \citep{he2021deberta} says each one implies the other \citep{kuhn2023semantic}. \textbf{Semantic consistency} is the fraction of samples in the answer's group. \textbf{Semantic entropy} \citep{farquhar2024detecting} is the entropy of the group sizes. It is an uncertainty score, not a probability, so we use it only for ranking until it is recalibrated.
+
+\paragraph{Recalibration and combination.} \textbf{Platt scaling} fits a logistic regression from an estimate to correctness; \textbf{isotonic regression} fits an increasing step function. Both are fitted on a calibration split, either from the same dataset (\emph{in-domain}) or from the other dataset (\emph{cross-domain}). A \textbf{combined} estimate is a logistic regression over all eight estimates, also fitted on the calibration split.
+
+%=====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+%=====================================================================
+
+\paragraph{Models and prompts.} We use the instruction-tuned Qwen3.5-2B (main model) and Qwen3.5-0.8B \citep{qwen35} with their chat templates, run on one free Google Colab T4 GPU. The answering prompt asks for the shortest possible answer and gives four hand-written examples that are not from either dataset.
+
+\paragraph{Data.} We sample 1{,}000 questions from each validation set: TriviaQA (trivia questions with lists of accepted answers; \citealp{joshi2017triviaqa}) and NQ-Open (real Google search questions; \citealp{lee2019latent}). The TriviaQA split repeats some questions, so our TriviaQA sample has 970 distinct questions. The model answers from memory, without retrieval. Each dataset is split 40/60 into a calibration split, used only to fit recalibration, the combined model and thresholds, and a test split (582 and 600 questions) on which all results are reported.
+
+\paragraph{Correctness.} We do not use an LLM judge. Answers and reference answers are normalized as in SQuAD evaluation \citep{rajpurkar2016squad} (lowercase, punctuation and articles removed). An answer counts as correct if it matches a reference answer, or if it is short (at most 10 tokens) and contains one; ``Paris, France'' matches ``Paris'', but a long list of guesses does not. We checked this rule by hand on 100 random answers per dataset. It agreed with our judgment on 98\% of TriviaQA but only 93\% of NQ-Open, where every disagreement was a correct answer marked wrong (``7'' vs.\ ``seven'', ``Cell'' vs.\ ``cells'', ``ADP'' vs.\ ``adenosine diphosphate (ADP)''). We therefore added three rules: number words map to digits, plurals match singulars, and parentheses in reference answers are handled. We then re-scored all answers. The revised rule agrees with our judgment on 99\% and 98\% of the audited answers. It raises accuracy only slightly (TriviaQA 24.9\% to 25.2\%, NQ-Open 8.5\% to 9.5\%) and does not change the ranking of methods.
+
+\paragraph{Metrics.} For calibration we report ECE (15 equal-width bins; \citealp{guo2017calibration}) and reliability diagrams; we also computed the Brier score, which agrees with ECE. To see whether confidence separates right from wrong answers, we report AUROC (0.5 is chance, 1.0 is perfect). For deciding when to answer, we plot accuracy against coverage, the fraction of questions answered when only the most confident answers are kept. 95\% intervals come from 1{,}000 bootstrap resamples of the test split, and we compare methods with a paired bootstrap on the same questions. Cost is measured as seconds per question on the same GPU.
+
+\paragraph{When to answer.} Using in-domain recalibrated confidence, we compare answering every question with two rules: answer when confidence is at least 0.5 (more likely right than wrong), and answer above a threshold chosen on the calibration split to reach 80\% accuracy. For each rule we report the share of questions answered and their accuracy.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
+
+The 2B model answers 25.2\% of TriviaQA and 9.5\% of NQ-Open questions correctly; the 0.8B model answers 13.6\% and 6.7\%. Answers are short (3--4 tokens on average), and every confidence reply could be read. Table~\ref{tab:main} compares the estimates, Figure~\ref{fig:reliability} shows reliability diagrams, and Table~\ref{tab:recal} shows recalibration.
+
+\input{tables/tab_main}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/reliability_2b.pdf}
+\caption{Reliability diagrams (Qwen3.5-2B, test splits; bins with fewer than 5 answers hidden). A calibrated estimate follows the diagonal. Stated confidence puts nearly every answer at 0.95--1.0 (or ``high'' = 0.7) while accuracy is 9--22\%. P(True) and mean token probability are overconfident. Sequence probability and the agreement scores lie closest to the diagonal.}
+\label{fig:reliability}
+\end{figure}
+
+\paragraph{Asked directly, the model is confident about everything.} Asked for a probability, Qwen3.5-2B answers 0.95, 0.99 or 1.0 for every TriviaQA question and 996 of 1{,}000 NQ-Open questions. The average is 0.985 while accuracy is 22\%, so ECE is very high (0.77 and 0.89). Asked for a category, it says ``high'' for 96\% of TriviaQA and 99\% of NQ-Open answers, which carries no information (AUROC 0.48 and 0.49). The number is not completely useless for the 2B model: TriviaQA accuracy is 34.6\% when it says 1.0, 17.2\% at 0.99 and 6.5\% at 0.95 (AUROC 0.67). The 0.8B model loses even this, saying 0.99 for 99\% of questions. P(True) ranks answers much better (AUROC 0.80 and 0.76 for the 2B model), but it is still overconfident: its average is 0.57--0.59 for the 2B model and 0.81--0.84 for the 0.8B model.
+
+\paragraph{The answer's probability is the best single estimate, and it is free.} Sequence probability has the highest AUROC of the single estimates for the 2B model on both datasets (0.857 and 0.863), significantly higher than P(True) on both (paired bootstrap, $p<0.05$). It is also the best calibrated without any adjustment (ECE 0.064 on TriviaQA): its average (0.28) is close to the accuracy (0.22), and accuracy rises steadily with it (Figure~\ref{fig:reliability}). Mean token probability ranks answers just as well but is much more overconfident (ECE 0.29 and 0.40), because averaging over tokens pushes the values up.
+
+\paragraph{Agreement among samples does about as well, at ten times the cost.} The three agreement-based estimates reach AUROC 0.84--0.85, not significantly different from sequence probability. They largely measure the same thing: sequence probability and semantic consistency have a rank correlation of 0.88 on TriviaQA. Grouping by meaning gives no gain over exact string matching for the 2B model, because answers of two or three words that mean the same thing are usually written the same way. The one exception is the 0.8B model on NQ-Open, whose longer and more varied answers benefit from grouping (AUROC 0.81 vs.\ 0.74). More samples help: on TriviaQA, semantic consistency's AUROC rises from 0.69 with one sample to 0.81 with five and 0.83 with ten. Even ten samples stay below sequence probability (0.84 on the same questions).
+
+\paragraph{Combining estimates helps where single ones are weak.} The combined estimate has the highest AUROC everywhere. It is significantly better than sequence probability on TriviaQA (0.890 vs.\ 0.857) and for the 0.8B model on both datasets, but not for the 2B model on NQ-Open (0.869 vs.\ 0.863). P(True) contributes the most independent information: it is the estimate least correlated with sequence probability (rank correlation 0.36--0.43), and Section~\ref{sec:analysis} shows why.
+
+\input{tables/tab_recal}
+
+\paragraph{Recalibration works within a dataset but does not transfer.} Fitted on the same dataset, Platt scaling brings every estimate to ECE of at most 0.084 on TriviaQA and 0.048 on NQ-Open, and isotonic regression does about the same (Table~\ref{tab:recal}). But low ECE alone does not mean an estimate is useful. Recalibrated category confidence reaches ECE 0.012 on NQ-Open with AUROC 0.49: a near-constant input can only be mapped to the overall accuracy. An estimate that always says ``9\% likely correct'' is calibrated but useless, which is why we report AUROC as well. Recalibration also fails across datasets. Fitted on TriviaQA and applied to NQ-Open, ECE is 0.11--0.22 instead of 0.01--0.05, because the fitted map has learned TriviaQA's higher accuracy (25\% vs.\ 9.5\%). The reverse direction is also worse than in-domain (0.08--0.12 vs.\ 0.06--0.08). This matches \citet{kamath2020selective}, who found that calibrators trained in one domain can mislead in another.
+
+\input{tables/tab_selective}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figs/coverage_2b.pdf}
+\caption{Accuracy of the answered questions when only the most confident fraction is answered (Qwen3.5-2B, test splits; below 5\% coverage omitted). The dotted line is answering everything. Stated confidence is flat because many answers share the same value.}
+\label{fig:coverage}
+\end{figure}
+
+\paragraph{Using confidence to decide when to answer.} On TriviaQA, answering everything gives 22.0\% accuracy (Table~\ref{tab:selective}, Figure~\ref{fig:coverage}). Answering only when recalibrated sequence probability is at least 0.5 gives 65.0\% accuracy on 17.2\% of questions. The 80\%-target threshold gives 76.7\% accuracy on 12.5\%, and the combined estimate gives 74.7\% on 15.6\%. Thresholds tuned to 80\% on the calibration split reach 75--84\% on the test split, but only 65.7\% for P(True), so with 388 calibration questions they do not always hold up. Stated confidence never accepts an answer, because after recalibration all its values fall below 0.5. On NQ-Open, where only 9\% of answers are right, any useful threshold answers fewer than 5\% of questions. In short, confidence lets a small model be reliable on a small subset of questions; it cannot make it reliable on most of them.
+
+\paragraph{Cost.} Producing the answer takes 0.36 seconds per question. Token probabilities come with the answer at no extra cost. P(True) adds one forward pass (0.2 times the answer's cost) and stated confidence one short generation (0.6 times). Ten samples cost 9.7 times the answer, and grouping them by meaning with NLI raises this to 11.6 times. The best trade-off is sequence probability, plus P(True) if a combined estimate is wanted.
+
+%=====================================================================
+\section{Analysis}
+\label{sec:analysis}
+%=====================================================================
+
+\paragraph{Where confidence is informative.} Sample agreement is strongly tied to correctness. On TriviaQA, when all ten samples agree with the answer (57 questions), the 2B model is right 87.7\% of the time; with two or three meaning groups (122 questions), 54.9\%; and with four or more (791 questions), only 16.1\%. Stated confidence ignores this: the gap between its average and the actual accuracy grows from 0.12 to 0.82 across these groups. Within the hardest group, sequence probability still separates right from wrong answers (AUROC 0.78 on TriviaQA, 0.80 on NQ-Open), so it is not just a stand-in for sample agreement. Answer type also matters. P(True) is weaker when the answer is a number or year (AUROC 0.65 vs.\ 0.81 on TriviaQA; 0.68 vs.\ 0.78 on NQ-Open), while sequence probability is not (0.74 vs.\ 0.84; 0.88 vs.\ 0.83). The model can judge whether a name fits a question but cannot check a date by reading it. These numeric groups are small (48 and 136 questions), so the gaps are uncertain.
+
+\paragraph{What the most confident errors are.} We sorted by hand the 40 most confident wrong answers of the 2B model on each dataset. On TriviaQA, 13 give a more famous related entity, such as the largest city instead of the capital (Philadelphia for Harrisburg, Seattle for Olympia) or Los Angeles as the setting of three different questions. Five give a category instead of the thing asked for (``Buddhism'' for whose teachings, ``Poison'' for which poison), and 13 are other plain errors. The remaining 9 are not model errors: 7 are acceptable answers missing from the reference list (``Red, Green, Blue''; ``Brassicaceae'', the mustard family), and 2 are references that are now out of date (the current UN Secretary-General and the latest UK census). On NQ-Open, 18 of the 40 are acceptable answers worded differently from the reference (``Zoroastrianism'', ``Mitochondria'', ``Article II'', ``0.05'' for 5\%). So 22\% (TriviaQA) and 45\% (NQ-Open) of the most confident ``errors'' are really labeling problems, compared with 1--2\% in the random audit. Because these problems sit exactly where confidence is high, our results understate how well confidence tracks correctness, especially on NQ-Open.
+
+\paragraph{Why P(True) adds information.} We also looked at the 20 correct TriviaQA answers with the lowest semantic consistency. Sampling a 2B model at temperature 1 often produces nonsense (unrelated names, invented words, even Chinese characters), so samples rarely agree even when the main answer is right (``Cynthia Nixon'', ``Flea'', ``The Holy Grail''). P(True) is at least 0.9 for 13 of these 20 answers, since checking a given answer is easier than producing it reliably. This explains why P(True) helps the combined estimate, and it suggests that sampling at a lower temperature would make agreement-based estimates stronger for small models.
+
+%=====================================================================
+\section{Limitations}
+%=====================================================================
+
+We study two models from one family, so the very poor stated confidence may be specific to how Qwen3.5 was trained. The questions are short-answer English trivia; for long answers with several claims, grouping by meaning should matter more and ``confidence in the whole answer'' is harder to define. We used one prompt per method and one sampling temperature (1.0), which seems too high for small models. Correctness depends on reference answers that are sometimes incomplete or outdated; we revised our matching rule after a manual audit, but some labeling errors remain and they concentrate among confident answers. Recalibration and thresholds are fitted on about 400 questions, and on NQ-Open few of them are answered correctly, so the NQ-Open threshold results are noisy.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+For small instruction-tuned models, the confidence a model \emph{states} is not a usable signal: Qwen3.5-2B and 0.8B claim near-certainty for almost every answer. The probability of the generated answer, which comes for free, ranks answers about as well as sampling-based methods that cost over ten times more, and it is already close to calibrated. Recalibration fixes calibration only on the dataset it was fitted to, and combining the answer probability with P(True) gives the best ranking. Used to decide when to answer, these estimates make a small model reliable on a minority of questions, not a majority. In practice, one should read the answer probability, add a P(True) check, recalibrate on in-domain data, and skip low-confidence questions, rather than trust the model's stated confidence.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

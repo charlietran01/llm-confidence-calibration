@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Extra inference cost per question beyond producing the answer (Qwen3.5-2B, float32 on one T4 GPU, batched; averaged over both datasets). Producing the greedy answer itself takes 0.36 s/question.}
+\label{tab:cost}
+\small
+\begin{tabular}{l l r r}
+\toprule
+Method & Extra computation & s/question & $\times$ answer \\
+\midrule
+Sequence / mean token prob. & none (from the answer) & 0.00 & 0.0$\times$ \\
+P(True) & 1 forward pass & 0.08 & 0.2$\times$ \\
+Verbalized (number) & 1 generation (3.5 tok.) & 0.22 & 0.6$\times$ \\
+Verbalized (category) & 1 generation (1.0 tok.) & 0.21 & 0.6$\times$ \\
+Lexical consistency & $K{=}10$ generations (30 tok.) & 3.45 & 9.7$\times$ \\
+Semantic consistency / entropy & $K{=}10$ gen.\ + 62 NLI pairs & 4.14 & 11.6$\times$ \\
+Combined (LR) & all of the above & 4.64 & 13.0$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}

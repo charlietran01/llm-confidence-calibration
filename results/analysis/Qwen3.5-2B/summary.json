@@ -1,0 +1,237 @@
+{
+  "model": "Qwen3.5-2B",
+  "datasets": {
+    "nq_open": {
+      "n": 1000,
+      "n_cal": 400,
+      "n_test": 600,
+      "accuracy": 0.095,
+      "em": 0.077,
+      "accuracy_strict": 0.085,
+      "test_accuracy": 0.09,
+      "verbal_num_parse_rate": 1.0,
+      "verbal_cat_parse_rate": 1.0,
+      "ptrue_mass_mean": 0.9994517358237935,
+      "mean_answer_tokens": 3.212,
+      "verbal_num_distinct_values": 5,
+      "verbal_num_value_counts": {
+        "1.0": 368,
+        "0.99": 319,
+        "0.95": 309,
+        "0.5": 3,
+        "0.0": 1
+      },
+      "verbal_cat_label_counts": {
+        "high": 986,
+        "very high": 14
+      },
+      "combo_coefs": {
+        "verbal_num": 0.17463052167822204,
+        "verbal_cat": 0.19331119783674985,
+        "ptrue": 0.4869987261173587,
+        "seq_prob": 0.26127142020176264,
+        "mean_tok_prob": 0.5235909174156385,
+        "lex_cons": -0.6112823094155626,
+        "sem_cons": 0.6412566393319743,
+        "neg_se": 0.062051236481483016
+      },
+      "spearman": {
+        "verbal_num": {
+          "verbal_num": 1.0,
+          "verbal_cat": -0.019,
+          "ptrue": 0.258,
+          "seq_prob": 0.432,
+          "mean_tok_prob": 0.337,
+          "lex_cons": 0.366,
+          "sem_cons": 0.363,
+          "neg_se": 0.379
+        },
+        "verbal_cat": {
+          "verbal_num": -0.019,
+          "verbal_cat": 1.0,
+          "ptrue": -0.083,
+          "seq_prob": -0.049,
+          "mean_tok_prob": -0.026,
+          "lex_cons": -0.035,
+          "sem_cons": -0.041,
+          "neg_se": -0.031
+        },
+        "ptrue": {
+          "verbal_num": 0.258,
+          "verbal_cat": -0.083,
+          "ptrue": 1.0,
+          "seq_prob": 0.357,
+          "mean_tok_prob": 0.313,
+          "lex_cons": 0.348,
+          "sem_cons": 0.359,
+          "neg_se": 0.368
+        },
+        "seq_prob": {
+          "verbal_num": 0.432,
+          "verbal_cat": -0.049,
+          "ptrue": 0.357,
+          "seq_prob": 1.0,
+          "mean_tok_prob": 0.736,
+          "lex_cons": 0.819,
+          "sem_cons": 0.822,
+          "neg_se": 0.818
+        },
+        "mean_tok_prob": {
+          "verbal_num": 0.337,
+          "verbal_cat": -0.026,
+          "ptrue": 0.313,
+          "seq_prob": 0.736,
+          "mean_tok_prob": 1.0,
+          "lex_cons": 0.659,
+          "sem_cons": 0.654,
+          "neg_se": 0.653
+        },
+        "lex_cons": {
+          "verbal_num": 0.366,
+          "verbal_cat": -0.035,
+          "ptrue": 0.348,
+          "seq_prob": 0.819,
+          "mean_tok_prob": 0.659,
+          "lex_cons": 1.0,
+          "sem_cons": 0.957,
+          "neg_se": 0.806
+        },
+        "sem_cons": {
+          "verbal_num": 0.363,
+          "verbal_cat": -0.041,
+          "ptrue": 0.359,
+          "seq_prob": 0.822,
+          "mean_tok_prob": 0.654,
+          "lex_cons": 0.957,
+          "sem_cons": 1.0,
+          "neg_se": 0.834
+        },
+        "neg_se": {
+          "verbal_num": 0.379,
+          "verbal_cat": -0.031,
+          "ptrue": 0.368,
+          "seq_prob": 0.818,
+          "mean_tok_prob": 0.653,
+          "lex_cons": 0.806,
+          "sem_cons": 0.834,
+          "neg_se": 1.0
+        }
+      }
+    },
+    "triviaqa": {
+      "n": 970,
+      "n_cal": 388,
+      "n_test": 582,
+      "accuracy": 0.2515463917525773,
+      "em": 0.24123711340206186,
+      "accuracy_strict": 0.24948453608247423,
+      "test_accuracy": 0.21993127147766323,
+      "verbal_num_parse_rate": 1.0,
+      "verbal_cat_parse_rate": 1.0,
+      "ptrue_mass_mean": 0.9994508765513358,
+      "mean_answer_tokens": 2.6752577319587627,
+      "verbal_num_distinct_values": 3,
+      "verbal_num_value_counts": {
+        "1.0": 596,
+        "0.95": 246,
+        "0.99": 128
+      },
+      "verbal_cat_label_counts": {
+        "high": 933,
+        "very high": 37
+      },
+      "combo_coefs": {
+        "verbal_num": 0.102300040511915,
+        "verbal_cat": -0.6319733029564787,
+        "ptrue": 0.9013563935718091,
+        "seq_prob": 0.700970642529471,
+        "mean_tok_prob": 0.09385613946936566,
+        "lex_cons": 0.3596501921882196,
+        "sem_cons": -0.17798905835381765,
+        "neg_se": 0.26787691973664446
+      },
+      "spearman": {
+        "verbal_num": {
+          "verbal_num": 1.0,
+          "verbal_cat": -0.098,
+          "ptrue": 0.317,
+          "seq_prob": 0.473,
+          "mean_tok_prob": 0.424,
+          "lex_cons": 0.41,
+          "sem_cons": 0.421,
+          "neg_se": 0.396
+        },
+        "verbal_cat": {
+          "verbal_num": -0.098,
+          "verbal_cat": 1.0,
+          "ptrue": -0.155,
+          "seq_prob": -0.116,
+          "mean_tok_prob": -0.067,
+          "lex_cons": -0.104,
+          "sem_cons": -0.093,
+          "neg_se": -0.094
+        },
+        "ptrue": {
+          "verbal_num": 0.317,
+          "verbal_cat": -0.155,
+          "ptrue": 1.0,
+          "seq_prob": 0.428,
+          "mean_tok_prob": 0.383,
+          "lex_cons": 0.408,
+          "sem_cons": 0.415,
+          "neg_se": 0.409
+        },
+        "seq_prob": {
+          "verbal_num": 0.473,
+          "verbal_cat": -0.116,
+          "ptrue": 0.428,
+          "seq_prob": 1.0,
+          "mean_tok_prob": 0.833,
+          "lex_cons": 0.894,
+          "sem_cons": 0.884,
+          "neg_se": 0.865
+        },
+        "mean_tok_prob": {
+          "verbal_num": 0.424,
+          "verbal_cat": -0.067,
+          "ptrue": 0.383,
+          "seq_prob": 0.833,
+          "mean_tok_prob": 1.0,
+          "lex_cons": 0.759,
+          "sem_cons": 0.749,
+          "neg_se": 0.737
+        },
+        "lex_cons": {
+          "verbal_num": 0.41,
+          "verbal_cat": -0.104,
+          "ptrue": 0.408,
+          "seq_prob": 0.894,
+          "mean_tok_prob": 0.759,
+          "lex_cons": 1.0,
+          "sem_cons": 0.959,
+          "neg_se": 0.874
+        },
+        "sem_cons": {
+          "verbal_num": 0.421,
+          "verbal_cat": -0.093,
+          "ptrue": 0.415,
+          "seq_prob": 0.884,
+          "mean_tok_prob": 0.749,
+          "lex_cons": 0.959,
+          "sem_cons": 1.0,
+          "neg_se": 0.899
+        },
+        "neg_se": {
+          "verbal_num": 0.396,
+          "verbal_cat": -0.094,
+          "ptrue": 0.409,
+          "seq_prob": 0.865,
+          "mean_tok_prob": 0.737,
+          "lex_cons": 0.874,
+          "sem_cons": 0.899,
+          "neg_se": 1.0
+        }
+      }
+    }
+  }
+}

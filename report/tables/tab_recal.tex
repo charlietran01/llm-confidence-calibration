@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\caption{ECE after recalibration (Qwen3.5-2B, test splits). \emph{In}: map fitted on the same dataset's calibration split (Platt or isotonic). \emph{Cross}: Platt map fitted on the \emph{other} dataset. AUROC is repeated because recalibration cannot change the ranking: a map that makes a useless signal calibrated (verbalized rows) only learns the base rate.}
+\label{tab:recal}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l ccccc ccccc}
+\toprule
+ & \multicolumn{5}{c}{TriviaQA} & \multicolumn{5}{c}{NQ-Open} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Method & Raw & Platt & Iso. & Cross & AUROC & Raw & Platt & Iso. & Cross & AUROC \\
+\midrule
+Verbalized (number) & .765 & .062 & .061 & .092 & .671 & .888 & .011 & .012 & .136 & .680 \\
+Verbalized (category) & .488 & .083 & .079 & .124 & .481 & .612 & .012 & .012 & .217 & .494 \\
+P(True) & .381 & .084 & .068 & .088 & .803 & .479 & .022 & .021 & .142 & .755 \\
+Sequence prob. & .064 & .060 & .074 & .085 & .857 & .127 & .036 & .025 & .129 & .863 \\
+Mean token prob. & .294 & .078 & .072 & .089 & .854 & .397 & .034 & .020 & .165 & .851 \\
+Lexical consistency & .079 & .067 & .066 & .102 & .847 & .139 & .048 & .043 & .129 & .837 \\
+Semantic consistency & .092 & .076 & .060 & .098 & .850 & .166 & .043 & .039 & .136 & .839 \\
+Semantic entropy & -- & .070 & .067 & .083 & .840 & -- & .033 & .026 & .144 & .848 \\
+Combined (LR) & -- & .060 & -- & .080 & .890 & -- & .032 & -- & .112 & .869 \\
+\bottomrule
+\end{tabular}
+\end{table}

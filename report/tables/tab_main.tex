@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\caption{Raw (un-recalibrated) confidence on the test splits. AUROC (with 95\% bootstrap interval) measures how well confidence separates correct from incorrect answers (0.5 = chance); ECE measures calibration (lower is better). Main model Qwen3.5-2B; the ``0.8B'' column gives AUROC for Qwen3.5-0.8B. Best single method per column in bold. $^\dagger$The combined model is fitted on the calibration split, so its ECE is not raw.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{l ccc ccc}
+\toprule
+ & \multicolumn{3}{c}{TriviaQA ($n_\text{test}=582$)} & \multicolumn{3}{c}{NQ-Open ($n_\text{test}=600$)} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & AUROC$\uparrow$ & ECE$\downarrow$ & 0.8B & AUROC$\uparrow$ & ECE$\downarrow$ & 0.8B \\
+\midrule
+Verbalized (number) & .671{\scriptsize\,[.633,.706]} & .765 & .507 & .680{\scriptsize\,[.605,.747]} & .888 & .467 \\
+Verbalized (category) & .481{\scriptsize\,[.469,.494]} & .488 & .500 & .494{\scriptsize\,[.489,.497]} & .612 & .500 \\
+\midrule
+P(True) & .803{\scriptsize\,[.748,.851]} & .381 & .742 & .755{\scriptsize\,[.668,.832]} & .479 & .771 \\
+\midrule
+Sequence prob. & \textbf{.857}{\scriptsize\,[.823,.891]} & \textbf{.064} & .777 & \textbf{.863}{\scriptsize\,[.805,.913]} & \textbf{.127} & .749 \\
+Mean token prob. & .854{\scriptsize\,[.815,.888]} & .294 & \textbf{.817} & .851{\scriptsize\,[.793,.899]} & .397 & .774 \\
+\midrule
+Lexical consistency & .847{\scriptsize\,[.811,.883]} & .079 & .751 & .837{\scriptsize\,[.767,.901]} & .139 & .736 \\
+Semantic consistency & .850{\scriptsize\,[.813,.886]} & .092 & .752 & .839{\scriptsize\,[.770,.901]} & .166 & \textbf{.808} \\
+Semantic entropy & .840{\scriptsize\,[.800,.877]} & -- & .747 & .848{\scriptsize\,[.786,.904]} & -- & .801 \\
+\midrule
+Combined (LR)$^\dagger$ & .890{\scriptsize\,[.859,.919]} & .060 & .825 & .869{\scriptsize\,[.817,.915]} & .032 & .869 \\
+\midrule
+ & \multicolumn{3}{c}{acc.\ 0.220 (2B) / 0.136 (0.8B)} & \multicolumn{3}{c}{acc.\ 0.090 (2B) / 0.070 (0.8B)} \\
+\bottomrule
+\end{tabular}
+\end{table}

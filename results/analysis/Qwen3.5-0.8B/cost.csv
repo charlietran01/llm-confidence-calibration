@@ -1,0 +1,13 @@
+dataset,stage,calls,sec_per_q,gen_tokens_per_q,nli_calls_per_q
+nq_open,greedy,1 gen.,0.19533530569076538,4.281,0.0
+nq_open,nli,NLI pairs,0.9016860570907593,0.0,89.11
+nq_open,ptrue,+1 fwd.,0.036893871784210205,0.0,0.0
+nq_open,sample,+K gen.,1.913794697523117,42.539,0.0
+nq_open,verbal_cat,+1 gen.,0.09687162232398987,1.0,0.0
+nq_open,verbal_num,+1 gen.,0.10558615732192993,4.0,0.0
+triviaqa,greedy,1 gen.,0.20968375468254088,3.81,0.0
+triviaqa,nli,NLI pairs,1.178989984512329,0.0,83.758
+triviaqa,ptrue,+1 fwd.,0.04236177945137024,0.0,0.0
+triviaqa,sample,+K gen.,2.0180315001010896,38.138,0.0
+triviaqa,verbal_cat,+1 gen.,0.10320588898658753,1.0,0.0
+triviaqa,verbal_num,+1 gen.,0.11157944393157959,4.0,0.0

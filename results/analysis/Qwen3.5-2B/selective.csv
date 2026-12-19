@@ -1,0 +1,39 @@
+dataset,method,name,rule,threshold,accepted,accuracy
+nq_open,all,Accept all,-,0.0,1.0,0.09
+nq_open,verbal_num,Verbalized (number),conf >= 0.5,0.5,0.0,
+nq_open,verbal_num,Verbalized (number),target 80% (cal),inf,0.0,
+nq_open,verbal_cat,Verbalized (category),conf >= 0.5,0.5,0.0,
+nq_open,verbal_cat,Verbalized (category),target 80% (cal),inf,0.0,
+nq_open,ptrue,P(True),conf >= 0.5,0.5,0.02,0.8333333333333334
+nq_open,ptrue,P(True),target 80% (cal),0.5241965692734226,0.016666666666666666,0.8
+nq_open,seq_prob,Sequence prob.,conf >= 0.5,0.5,0.018333333333333333,0.7272727272727273
+nq_open,seq_prob,Sequence prob.,target 80% (cal),inf,0.0,
+nq_open,mean_tok_prob,Mean token prob.,conf >= 0.5,0.5,0.025,0.6
+nq_open,mean_tok_prob,Mean token prob.,target 80% (cal),inf,0.0,
+nq_open,lex_cons,Lexical consistency,conf >= 0.5,0.5,0.021666666666666667,0.6153846153846154
+nq_open,lex_cons,Lexical consistency,target 80% (cal),inf,0.0,
+nq_open,sem_cons,Semantic consistency,conf >= 0.5,0.5,0.041666666666666664,0.52
+nq_open,sem_cons,Semantic consistency,target 80% (cal),inf,0.0,
+nq_open,neg_se,Semantic entropy,conf >= 0.5,0.5,0.041666666666666664,0.52
+nq_open,neg_se,Semantic entropy,target 80% (cal),inf,0.0,
+nq_open,combo,Combined (LR),conf >= 0.5,0.5,0.04,0.75
+nq_open,combo,Combined (LR),target 80% (cal),0.6375805330615896,0.025,0.7333333333333333
+triviaqa,all,Accept all,-,0.0,1.0,0.21993127147766323
+triviaqa,verbal_num,Verbalized (number),conf >= 0.5,0.5,0.0,
+triviaqa,verbal_num,Verbalized (number),target 80% (cal),inf,0.0,
+triviaqa,verbal_cat,Verbalized (category),conf >= 0.5,0.5,0.0,
+triviaqa,verbal_cat,Verbalized (category),target 80% (cal),inf,0.0,
+triviaqa,ptrue,P(True),conf >= 0.5,0.5,0.18556701030927836,0.6388888888888888
+triviaqa,ptrue,P(True),target 80% (cal),0.5281336915078084,0.17525773195876287,0.6568627450980392
+triviaqa,seq_prob,Sequence prob.,conf >= 0.5,0.5,0.1718213058419244,0.65
+triviaqa,seq_prob,Sequence prob.,target 80% (cal),0.6108331588064435,0.1254295532646048,0.7671232876712328
+triviaqa,mean_tok_prob,Mean token prob.,conf >= 0.5,0.5,0.17353951890034364,0.6732673267326733
+triviaqa,mean_tok_prob,Mean token prob.,target 80% (cal),0.5749822165378243,0.12886597938144329,0.7466666666666667
+triviaqa,lex_cons,Lexical consistency,conf >= 0.5,0.5,0.07560137457044673,0.8409090909090909
+triviaqa,lex_cons,Lexical consistency,target 80% (cal),0.562925900321045,0.07560137457044673,0.8409090909090909
+triviaqa,sem_cons,Semantic consistency,conf >= 0.5,0.5,0.08247422680412371,0.7916666666666666
+triviaqa,sem_cons,Semantic consistency,target 80% (cal),0.5385012608059145,0.08247422680412371,0.7916666666666666
+triviaqa,neg_se,Semantic entropy,conf >= 0.5,0.5,0.19931271477663232,0.603448275862069
+triviaqa,neg_se,Semantic entropy,target 80% (cal),0.7181489187493967,0.09106529209621993,0.7735849056603774
+triviaqa,combo,Combined (LR),conf >= 0.5,0.5,0.21649484536082475,0.6507936507936508
+triviaqa,combo,Combined (LR),target 80% (cal),0.6150624837961027,0.1563573883161512,0.7472527472527473

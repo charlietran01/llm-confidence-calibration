@@ -1,0 +1,37 @@
+{
+  "model": "Qwen/Qwen3.5-2B",
+  "dataset": "nq_open",
+  "dataset_tag": null,
+  "n": 1000,
+  "seed": 0,
+  "out": "/content/drive/MyDrive/cs388_calibration/results",
+  "stages": "greedy,verbal_num,verbal_cat,ptrue,sample",
+  "k": 10,
+  "batch_size": 32,
+  "fwd_batch_size": 16,
+  "chunk": 64,
+  "max_answer_tokens": 24,
+  "dtype": "auto",
+  "sample_seed": 1234,
+  "qa_system": "You are a quiz expert. Answer each question with the shortest possible answer: a name, number, date, or short phrase. Do not explain.",
+  "qa_fewshot": [
+    [
+      "What is the capital city of Australia?",
+      "Canberra"
+    ],
+    [
+      "Which chemical element has the symbol Fe?",
+      "Iron"
+    ],
+    [
+      "Who wrote the novel Pride and Prejudice?",
+      "Jane Austen"
+    ],
+    [
+      "In what year did the Berlin Wall fall?",
+      "1989"
+    ]
+  ],
+  "verbal_num": "How likely is it that your answer is correct? Reply with only a probability between 0.0 and 1.0, for example 0.35.",
+  "verbal_cat": "How confident are you that your answer is correct? Reply with exactly one of: very low, low, medium, high, very high."
+}
