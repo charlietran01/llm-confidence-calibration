@@ -4,7 +4,7 @@
 
 Charlie Tran · Final project, CS388 Natural Language Processing, The University of Texas at Austin, Fall 2026
 
-[Report (PDF)](report/main.pdf) · [Video presentation](https://youtu.be/asGOHtdmm5A) · [Colab notebook](notebooks/run_colab.ipynb)
+[Report (PDF)](report/main.pdf?raw=true) · [Video presentation](https://youtu.be/asGOHtdmm5A) · [Colab notebook](notebooks/run_colab.ipynb)
 
 ---
 
